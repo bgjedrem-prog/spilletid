@@ -466,10 +466,20 @@ function exportFile(){const data=JSON.stringify(state,null,1);const name=(state.
   const file=new File([data],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-function importFile(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';
-  i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const s=JSON.parse(r.result);if(!Array.isArray(s.players))throw 0;
-    if(state.players.length&&!confirm('Replace the current team, matches and plan with the imported file?'))return;
-    state=migrate(s);ensurePlanShape();generatePlan();ui.tab='plan';render();toast('Team imported')}catch(e){alert('Not a valid team file')}};r.readAsText(f)};i.click()}
+function applyImport(text){let s;try{s=JSON.parse(String(text).replace(/^\uFEFF/,'').trim())}catch(e){alert('Could not read the file – it is not valid team data.');return false}
+  if(!s||!Array.isArray(s.players)){alert('This file does not contain a team (no players found).');return false}
+  if(state.players.length&&!confirm('Replace the current team, matches and plan with the imported file?'))return false;
+  state=migrate(s);state.live=null;ensurePlanShape();generatePlan();closeSheet();ui.tab='plan';render();toast('Imported '+state.players.length+' players, '+state.matches.length+' matches');return true}
+function fileInput(){let i=document.getElementById('imp-file');
+  if(!i){i=document.createElement('input');i.type='file';i.id='imp-file';i.style.cssText='position:fixed;left:-1000px;top:0;opacity:0;width:1px;height:1px';document.body.appendChild(i);
+    const go=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{applyImport(r.result);i.value=''};r.onerror=()=>alert('Could not open the file. If it is in iCloud Drive, open it once in the Files app so it is downloaded, then try again.');r.readAsText(f)};
+    i.addEventListener('change',go);i.addEventListener('input',go)}
+  return i}
+function importFile(){openSheet(`<div class="sh-h"><b>Import team file</b><button class="btn sm" data-act="closeSheet">Cancel</button></div>
+   <p class="small muted">Choose the <b>.json</b> team file (e.g. from iCloud Drive). If it is greyed out, tap <b>Browse</b> and look in iCloud Drive or On My iPhone.</p>
+   <label class="btn pri block" for="imp-file" style="text-align:center">📂 Choose file…</label>
+   <details style="margin-top:14px"><summary class="small">Or paste the file contents</summary><p class="small muted">Open the file in another app, copy all the text and paste it here.</p>
+   <textarea id="imp-text" rows="6" placeholder='{"v":1, "players": ...}'></textarea><button class="btn block" data-act="importPaste">Import pasted text</button></details>`);fileInput()}
 
 /* ====== Actions ====== */
 const ACT={
@@ -497,7 +507,7 @@ const ACT={
   variant(){state.planSeed=(state.planSeed||1)+1;generatePlan();render();toast('New plan variant')},
   resetPlan(){if(!confirm('Clear all locks, played sets and results?'))return;state.plan={};generatePlan();render()},
   wipe(){if(!confirm('Delete ALL players, matches and plans on this phone?'))return;state=defaultState();save();ui.tab='players';render()},
-  export:exportFile,import:importFile,
+  export:exportFile,import:importFile,importPaste(){const t=$('#imp-text').value;if(!t.trim())return toast('Paste the file contents first');applyImport(t)},
   phase(el){ui.phase=el.dataset.p;render()},
   openCourt(el){ui.edit={sp:+el.dataset.sp,phase:ui.phase,on:false,sel:null};openSheet(courtSheet())},
   edPhase(el){ui.edit.phase=el.dataset.p;ui.edit.sel=null;openSheet(courtSheet())},
