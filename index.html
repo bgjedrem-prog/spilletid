@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Spilletid">
+<meta name="apple-mobile-web-app-title" content="V-Rotation">
 <meta name="theme-color" content="#0b5cad">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>Spilletid</title>
+<title>V-Rotation</title>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--fg:#111;--mut:#6b6b72;--bd:#dcdce2;--acc:#0b5cad;--acc2:#e6effb;--ok:#1f9d55;--okbg:#e3f6ea;--bad:#d64545;--badbg:#fde8e8;--amb:#c77d00;--ambbg:#fff3d6;--blu:#2f6fd6;--blubg:#e6effb;
 --S:#e0a800;--OPP:#8e5cd9;--OH:#2f80ed;--MB:#22a35a;--L:#e8573c;--floor:#f6e3c6;--line:#fff}
@@ -135,7 +135,7 @@ details summary{font-weight:700;cursor:pointer;padding:4px 0}
 </style>
 </head>
 <body>
-<header><div><h1 id="title">Spilletid</h1><div class="sub" id="subtitle"></div></div><button class="iconbtn" data-act="tab" data-tab="settings" aria-label="Settings">⚙︎</button></header>
+<header><div><h1 id="title">V-Rotation</h1><div class="sub" id="subtitle"></div></div><button class="iconbtn" data-act="tab" data-tab="settings" aria-label="Settings">⚙︎</button></header>
 <main id="view"></main>
 <nav id="tabs"></nav>
 <div id="sheet-wrap" hidden data-act="closeSheetBg"><div id="sheet"></div></div>
@@ -266,7 +266,7 @@ const TABS=[['players','👥','Players'],['matches','📅','Matches'],['plan','�
 function render(){
   $('#tabs').innerHTML=TABS.map(([k,ic,l])=>`<button data-act="tab" data-tab="${k}" class="${ui.tab===k?'on':''}"><span class="ic">${ic}</span>${l}</button>`).join('');
   const titles={players:'Players',matches:'Matches',plan:'Playing time',rot:'Rotations',live:'Live game',settings:'Settings'};
-  $('#title').textContent=titles[ui.tab];$('#subtitle').textContent=state.team||'';
+  $('#title').textContent=titles[ui.tab];document.title='V-Rotation · '+titles[ui.tab];$('#subtitle').textContent=state.team||'';
   const v={players:renderPlayers,matches:renderMatches,plan:renderPlan,rot:renderRot,live:renderLive,settings:renderSettings}[ui.tab]();
   $('#view').innerHTML=v}
 function roleChips(p){return p.roles.map((r,i)=>`<span class="rc ${r}${i?' sec':''}">${r}</span>`).join('')}
@@ -461,8 +461,8 @@ function renderSettings(){const s=state.settings;
    <p><b>Serving team:</b> free positioning since autumn 2024 (NVBF 7.4) – shown in blue/amber, never red.</p>
    <p><b>Libero:</b> back row only, may not serve, block or attack above the net. Replaces the back-row middle in V and VI (in receive also I). Libero replacements are not substitutions; one libero on court at a time.</p>
    <p><b>Substitutions:</b> 6 per set (8 in national senior series from Oct 2026 – age-group series not covered). Check your series regulations.</p></div>
-   <p class="muted small" style="text-align:center">Spilletid · based on “Spilletid Seeding U17.xlsx”</p>`}
-function exportFile(){const data=JSON.stringify(state,null,1);const name=(state.team||'team').replace(/[^\wæøåÆØÅ -]/g,'')+' - spilletid.json';
+   <p class="muted small" style="text-align:center">V-Rotation · plan games, set up rotations, follow the game and check position faults</p>`}
+function exportFile(){const data=JSON.stringify(state,null,1);const name=(state.team||'team').replace(/[^\wæøåÆØÅ -]/g,'')+' - v-rotation.json';
   const file=new File([data],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
